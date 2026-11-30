@@ -27,25 +27,40 @@ with open('config_carbon.toml') as f:
     config = toml.load(f)
 warnings.simplefilter("ignore", FutureWarning)
 
-OBJ_SPEC_URI = {
-    'L0': 'http://meta.icos-cp.eu/resources/cpmeta/otcL0DataObject',
-    'SOOP': {
-        'L1': 'http://meta.icos-cp.eu/resources/cpmeta/icosOtcL1Product_v2',
-        'L2': 'http://meta.icos-cp.eu/resources/cpmeta/icosOtcL2Product'
-    },
-    'FOS': {
-        'L1': 'http://meta.icos-cp.eu/resources/cpmeta/icosOtcFosL1Product',
-        'L2': 'http://meta.icos-cp.eu/resources/cpmeta/icosOtcFosL2Product'
-    }
-}
+def get_object_spec_uris(mode):
+    if mode == 'ICOS':
+        return {
+            'L0': 'http://meta.icos-cp.eu/resources/cpmeta/otcL0DataObject',
+            'SOOP': {
+                'L1': 'http://meta.icos-cp.eu/resources/cpmeta/icosOtcL1Product_v2',
+                'L2': 'http://meta.icos-cp.eu/resources/cpmeta/icosOtcL2Product'
+            },
+            'FOS': {
+                'L1': 'http://meta.icos-cp.eu/resources/cpmeta/icosOtcFosL1Product',
+                'L2': 'http://meta.icos-cp.eu/resources/cpmeta/icosOtcFosL2Product'
+            }
+        }
+    elif mode == 'NON-ICOS':
+        return {
+            'L0': 'http://meta.icos-cp.eu/resources/cpmeta/oceanL0DataObject',
+            'SOOP': {
+                'L1': 'http://meta.icos-cp.eu/resources/cpmeta/oceanL1Product',
+                'L2': 'http://meta.icos-cp.eu/resources/cpmeta/oceanL2Product'
+            }
+        }
+    else:
+        raise ValueError(f'Invalid Object Specification URI mode {mode}')
+
 
 SOOP_PLATFORMS = ['31', '32', '3B']
 FOS_PLATFORMS = ['41']
 
 
-def get_data_object_spec(platform_type, level):
+def get_data_object_spec(mode, platform_type, level):
+    obj_spec_uris = get_object_spec_uris(mode)
+    
     if level == 'L0':
-        result = OBJ_SPEC_URI['L0']
+        result = obj_spec_uris['L0']
     else:
         uri_platform_type = None
         if platform_type in SOOP_PLATFORMS:
@@ -54,9 +69,9 @@ def get_data_object_spec(platform_type, level):
             uri_platform_type = 'FOS'
 
         if level == 'L1':
-            result = OBJ_SPEC_URI[uri_platform_type]['L1']
+            result = obj_spec_uris[uri_platform_type]['L1']
         else:
-            result = OBJ_SPEC_URI[uri_platform_type]['L2']
+            result = obj_spec_uris[uri_platform_type]['L2']
 
     return result
 
@@ -70,7 +85,7 @@ def get_filename(dataset, manifest):
     return os.path.join(dataset['name'], 'dataset', format_dir, f'{dataset["name"]}.csv')
 
 
-def cp_upload(manifest, dataset, dataset_zip, raw_filenames):
+def cp_upload(manifest, dataset, dataset_zip, raw_filenames, mode):
     station_uri = get_station_uri(get_platform_name(manifest, False))
 
     platform_type = get_platform_type(get_platform_name(manifest, True))
@@ -78,7 +93,7 @@ def cp_upload(manifest, dataset, dataset_zip, raw_filenames):
 
     existing_datasets = get_overlapping_datasets(station_uri, get_start_time(manifest), get_end_time(manifest))
 
-    data_object_spec = get_data_object_spec(platform_type, upload_level)
+    data_object_spec = get_data_object_spec(mode, platform_type, upload_level)
     data_filename = get_filename(dataset, manifest)
     deprecated_id = []
     bypass_upload = False
@@ -128,7 +143,7 @@ def cp_upload(manifest, dataset, dataset_zip, raw_filenames):
         # Upload all L0 files first - we need to link to them when we upload the main file
         link_hashums = []
         l0_basenames = [os.path.basename(file) for file in raw_filenames]
-        existing_l0 = get_existing_files(station_uri, l0_basenames, OBJ_SPEC_URI['L0'])
+        existing_l0 = get_existing_files(station_uri, l0_basenames, get_object_spec_uris(mode)['L0'])
 
         l0_index = -1
         for l0_file in raw_filenames:
@@ -149,7 +164,7 @@ def cp_upload(manifest, dataset, dataset_zip, raw_filenames):
 
             if upload_l0:
                 l0_upload_result = upload_file(cookie, dataset_zip, manifest, l0_index, l0_file, 'L0',
-                                               OBJ_SPEC_URI['L0'], previous_l0, None)
+                                               get_object_spec_uris(mode), previous_l0, None)
                 if not l0_upload_result:
                     raise CarbonPortalException('Failed to upload L0 file(s). Aborting')
 

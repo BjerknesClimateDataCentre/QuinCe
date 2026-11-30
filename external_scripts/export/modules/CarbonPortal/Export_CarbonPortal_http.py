@@ -24,13 +24,7 @@ https://github.com/ICOS-Carbon-Portal/meta#data-object-registration-and-upload-i
 1. post metadata package describing the data-object (JSON object)
 2. put dataobject
 
-OBJ_SPEC_URI is Carbon Portal URI for identifying data object
-
 '''
-OBJ_SPEC_URI = {
-    'L0': 'http://meta.icos-cp.eu/resources/cpmeta/otcL0DataObject',
-    'L1': 'http://meta.icos-cp.eu/resources/cpmeta/icosOtcL1Product_v2'
-}
 
 META_URL = 'https://meta.icos-cp.eu/upload'
 OBJECT_BASE_URL = 'https://data.icos-cp.eu/objects/'
@@ -244,6 +238,7 @@ where {{
 
 def upload_file(cookie, zip_source, manifest, file_index, filename, level, data_object_spec,
                 deprecate_hashsum, links):
+    
     extracted_file = get_file_from_zip(zip_source, filename)
     hashsum = get_hashsum(extracted_file)
 

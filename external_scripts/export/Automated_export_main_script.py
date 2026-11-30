@@ -74,10 +74,13 @@ def main():
                     successful_upload_cmems = 0
 
                     for destination in export_destination:
-                        if 'ICOS' in destination:
-                            successful_upload_cp = icos_upload(raw_filenames, manifest, dataset_zip, dataset)
+                        if destination == 'ICOS':
+                            successful_upload_cp = icos_upload(raw_filenames, manifest, dataset_zip, dataset, 'ICOS')
 
-                        if 'CMEMS' in destination:
+                        if destination == 'CP-NON-ICOS':
+                            successful_upload_cp = icos_upload(raw_filenames, manifest, dataset_zip, dataset, 'NON-ICOS')
+
+                        if destination == 'CMEMS':
                             raise NotImplementedError('CMEMS required CP_pid, but it is not available from new code')
 
                             # successful_upload_cmems = 0
@@ -118,8 +121,8 @@ def main():
             post_msg(f'Failed to abandon QuinCe export {e}', ERROR_MSG)
 
 
-def icos_upload(raw_filenames, manifest, dataset_zip, dataset):
-    upload_result = cp_upload(manifest, dataset, dataset_zip, raw_filenames)
+def icos_upload(raw_filenames, manifest, dataset_zip, dataset, mode):
+    upload_result = cp_upload(manifest, dataset, dataset_zip, raw_filenames, mode)
     export_report('Carbon Portal', get_platform_name(manifest), dataset, upload_result, None)
     return upload_result
 
