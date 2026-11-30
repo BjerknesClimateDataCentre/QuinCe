@@ -164,7 +164,7 @@ def cp_upload(manifest, dataset, dataset_zip, raw_filenames, mode):
 
             if upload_l0:
                 l0_upload_result = upload_file(cookie, dataset_zip, manifest, l0_index, l0_file, 'L0',
-                                               get_object_spec_uris(mode), previous_l0, None)
+                                               get_object_spec_uris(mode)['L0'], previous_l0, None)
                 if not l0_upload_result:
                     raise CarbonPortalException('Failed to upload L0 file(s). Aborting')
 
