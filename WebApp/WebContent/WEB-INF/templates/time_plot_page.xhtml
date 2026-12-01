@@ -70,11 +70,9 @@
           <h:panelGrid columns="2" styleClass="buttonPanel">
             <p:commandButton widgetVar="filterOK" value="OK"
               onclick="setFilter(); return false;" />
-          <p:commandButton value="Cancel" onclick="PF('filterDialog').hide(); return false;" />
-      </h:panelGrid>
-
+            <p:commandButton value="Cancel" onclick="PF('filterDialog').hide(); return false;" />
+          </h:panelGrid>
         </p:dialog>
-
 
         <div id="plot1Container">
           <div id="plot1Y2Plot" class="plot y2Plot"></div>
