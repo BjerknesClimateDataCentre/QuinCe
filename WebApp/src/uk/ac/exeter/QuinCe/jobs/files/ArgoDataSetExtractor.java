@@ -131,8 +131,7 @@ public class ArgoDataSetExtractor extends DataSetExtractor {
               cycleNumber, profile, direction, level, pressure, sourceFile,
               timestamp);
 
-            extractLongitude(dataSet, file, currentLine, line, coordinate);
-            extractLatitude(dataSet, file, currentLine, line, coordinate);
+            extractPosition(dataSet, file, currentLine, line, coordinate);
 
             // Extract values for variables and diagnostics
             for (SensorAssignment assignment : dataColumns) {
