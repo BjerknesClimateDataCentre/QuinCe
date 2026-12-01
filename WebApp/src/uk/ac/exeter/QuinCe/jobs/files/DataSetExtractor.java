@@ -73,74 +73,45 @@ public abstract class DataSetExtractor {
   }
 
   /**
-   * Extract the longitude from a file line and add it to the extraction.
-   *
-   * <p>
-   * The method automatically adds the latitude to the {@link #sensorValues} and
-   * {@link #geoBounds}, so the caller does not need to do anything further. The
-   * longitude is still returned in case the extractor needs it for other
-   * purposes.
-   * </p>
+   * Extract position information from a data line and add it to the
+   * {@link DataSet}'s {@link SensorValue}s.
    *
    * @param dataSet
-   *          The {@link DataSet} being processed.
+   *          The dataset being processed.
    * @param file
-   *          The file that the line belongs to.
+   *          The current data file.
    * @param lineNumber
-   *          The line number in the file.
+   *          The line number.
    * @param line
-   *          The line data.
+   *          The line contents.
    * @param coordinate
-   *          The {@link Coordinate} for the line.
-   * @return The extracted longitude.
+   *          The current {@link Coordinate}.
    */
-  protected String extractLongitude(DataSet dataSet, DataFile file,
-    int lineNumber, List<String> line, Coordinate coordinate) {
+  protected void extractPosition(DataSet dataSet, DataFile file, int lineNumber,
+    List<String> line, Coordinate coordinate) {
 
     String longitude = null;
+    String latitude = null;
+
     try {
+      latitude = file.getLatitude(line);
       longitude = file.getLongitude(line);
     } catch (PositionException e) {
       dataSet.addProcessingMessage(getJobName(), file, lineNumber, e);
     }
 
-    if (null != longitude) {
+    if (null != latitude && null != longitude) {
       sensorValues.create(FileDefinition.LONGITUDE_COLUMN_ID, coordinate,
         longitude);
-
-      // Update the dataset bounds
-      try {
-        geoBounds.addLon(Double.parseDouble(longitude));
-      } catch (NumberFormatException e) {
-        // Ignore it now. QC will pick it up later.
-      }
-    }
-
-    return longitude;
-  }
-
-  protected String extractLatitude(DataSet dataSet, DataFile file,
-    int lineNumber, List<String> line, Coordinate coordinate) {
-
-    String latitude = null;
-    try {
-      latitude = file.getLatitude(line);
-    } catch (PositionException e) {
-      dataSet.addProcessingMessage(getJobName(), file, lineNumber, e);
-    }
-
-    if (null != latitude) {
       sensorValues.create(FileDefinition.LATITUDE_COLUMN_ID, coordinate,
         latitude);
 
-      // Update the dataset bounds
       try {
+        geoBounds.addLon(Double.parseDouble(longitude));
         geoBounds.addLat(Double.parseDouble(latitude));
       } catch (NumberFormatException e) {
         // Ignore it now. QC will pick it up later.
       }
     }
-
-    return latitude;
   }
 }

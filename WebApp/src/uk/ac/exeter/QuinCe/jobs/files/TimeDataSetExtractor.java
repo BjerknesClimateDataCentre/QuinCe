@@ -162,8 +162,7 @@ public class TimeDataSetExtractor extends DataSetExtractor {
             usedFiles.add(file);
 
             if (!dataSet.fixedPosition() && fileDefinition.hasPosition()) {
-              extractLongitude(dataSet, file, currentLine, line, coordinate);
-              extractLatitude(dataSet, file, currentLine, line, coordinate);
+              extractPosition(dataSet, file, currentLine, line, coordinate);
             }
 
             // Assigned columns
