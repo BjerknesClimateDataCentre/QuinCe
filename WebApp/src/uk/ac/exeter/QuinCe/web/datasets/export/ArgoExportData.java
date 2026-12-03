@@ -1,6 +1,8 @@
 package uk.ac.exeter.QuinCe.web.datasets.export;
 
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 import uk.ac.exeter.QuinCe.data.Dataset.ArgoCoordinate;
 import uk.ac.exeter.QuinCe.data.Dataset.Coordinate;
@@ -50,9 +52,9 @@ public class ArgoExportData extends ExportData {
     rootColumnGroup.addAll(0, localSourceData.getProfileDataHeadings());
   }
 
-  public List<ArgoCoordinate> getCoordinates() {
-    return localSourceData.getCoordinates().stream()
-      .map(c -> (ArgoCoordinate) c).toList();
+  @Override
+  public Set<Coordinate> getCoordinates() {
+    return new TreeSet<Coordinate>(localSourceData.getCoordinates());
   }
 
   public Measurement getMeasurement(Coordinate coordinate) {

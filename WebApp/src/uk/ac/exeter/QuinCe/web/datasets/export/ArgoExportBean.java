@@ -13,6 +13,7 @@ import javax.sql.DataSource;
 
 import uk.ac.exeter.QuinCe.data.Dataset.ArgoCoordinate;
 import uk.ac.exeter.QuinCe.data.Dataset.ColumnHeading;
+import uk.ac.exeter.QuinCe.data.Dataset.Coordinate;
 import uk.ac.exeter.QuinCe.data.Dataset.DataSet;
 import uk.ac.exeter.QuinCe.data.Dataset.DataSetDB;
 import uk.ac.exeter.QuinCe.data.Dataset.DataReduction.CalculationParameter;
@@ -115,7 +116,8 @@ public class ArgoExportBean extends ExportBean {
       StringUtils.collectionToDelimited(headers, exportOption.getSeparator()));
     result.append('\n');
 
-    for (ArgoCoordinate coordinate : data.getCoordinates()) {
+    for (Coordinate coordinate : data.getCoordinates()) {
+      ArgoCoordinate castCoordinate = (ArgoCoordinate) coordinate;
       boolean firstColumn = true;
 
       List<PlotPageColumnHeading> baseColumns = data.getColumnHeadings()
@@ -129,7 +131,8 @@ public class ArgoExportBean extends ExportBean {
             result.append(exportOption.getSeparator());
           }
 
-          PlotPageTableValue value = coordinate.getPlotPageTableValue(column);
+          PlotPageTableValue value = castCoordinate
+            .getPlotPageTableValue(column);
 
           addValueToOutput(result, exportOption, column.getId(), value,
             column.hasQC(), column.includeType(), data.getSensorValues());

@@ -3,6 +3,7 @@ package uk.ac.exeter.QuinCe.web.datasets.export;
 import java.util.ArrayList;
 import java.util.List;
 
+import uk.ac.exeter.QuinCe.data.Dataset.Coordinate;
 import uk.ac.exeter.QuinCe.data.Dataset.DataReduction.DataReductionRecord;
 import uk.ac.exeter.QuinCe.data.Dataset.QC.Flag;
 import uk.ac.exeter.QuinCe.data.Dataset.QC.IcosFlagScheme;
@@ -69,9 +70,9 @@ public class NeutraliseSalinityFlagsExportData extends ExportData {
 
     if (null != variable) {
 
-      for (Long rowId : sourceData.getRowIDs()) {
+      for (Coordinate coordinate : sourceData.getCoordinates()) {
         DataReductionRecord dataReductionRecord = sourceData
-          .getDataReductionRecord(rowId, variable);
+          .getDataReductionRecord(coordinate.getId(), variable);
 
         if (null != dataReductionRecord) {
 
@@ -87,7 +88,7 @@ public class NeutraliseSalinityFlagsExportData extends ExportData {
 
             // There might be multiple salinity columns
             for (Long salinityColumn : salinityColumns) {
-              PlotPageTableValue salinity = getColumnValue(rowId,
+              PlotPageTableValue salinity = getColumnValue(coordinate,
                 salinityColumn);
               if (null != salinity && salinity.getQcFlag(sensorValues)
                 .moreSignificantThan(salinityFlag)) {
@@ -108,7 +109,7 @@ public class NeutraliseSalinityFlagsExportData extends ExportData {
 
               // Loop through all the incoming sensor fields
               for (Long columnId : cascadeColumns) {
-                PlotPageTableValue cascadeValue = getColumnValue(rowId,
+                PlotPageTableValue cascadeValue = getColumnValue(coordinate,
                   columnId);
 
                 // If the flag is Bad or Questionable, record the QC comment
@@ -132,7 +133,8 @@ public class NeutraliseSalinityFlagsExportData extends ExportData {
 
         // Now set the salinity flags (note we do this for every row
         for (Long salinityColumn : salinityColumns) {
-          overrideQc(rowId, salinityColumn, IcosFlagScheme.QUESTIONABLE_FLAG,
+          overrideQc(coordinate.getId(), salinityColumn,
+            IcosFlagScheme.QUESTIONABLE_FLAG,
             "Climatological value from World Ocean Atlas");
         }
       }

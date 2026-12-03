@@ -28,6 +28,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import uk.ac.exeter.QuinCe.data.Dataset.ColumnHeading;
+import uk.ac.exeter.QuinCe.data.Dataset.Coordinate;
 import uk.ac.exeter.QuinCe.data.Dataset.DataSet;
 import uk.ac.exeter.QuinCe.data.Dataset.DataSetDB;
 import uk.ac.exeter.QuinCe.data.Dataset.DatasetSensorValues;
@@ -256,8 +257,8 @@ public class ExportBean extends BaseManagedBean {
     result.append('\n');
 
     // Process each row of the data
-    for (Long rowId : data.getRowIDs()) {
-      if (data.contains(rowId, exportOption.includeRawSensors())) {
+    for (Coordinate coordinate : data.getCoordinates()) {
+      if (data.contains(coordinate, exportOption.includeRawSensors())) {
         boolean firstColumn = true;
 
         // Time and position
@@ -272,7 +273,7 @@ public class ExportBean extends BaseManagedBean {
               result.append(exportOption.getSeparator());
             }
 
-            PlotPageTableValue value = data.getColumnValue(rowId,
+            PlotPageTableValue value = data.getColumnValue(coordinate,
               column.getId());
 
             addValueToOutput(result, exportOption, column.getId(), value,
@@ -281,7 +282,7 @@ public class ExportBean extends BaseManagedBean {
         }
 
         // Measurement values
-        Measurement measurement = data.getMeasurement(rowId);
+        Measurement measurement = data.getMeasurement(coordinate);
 
         List<PlotPageColumnHeading> measurementValueColumns = data
           .getColumnHeadings().get(ManualQCData.MEASUREMENTVALUES_FIELD_GROUP);
@@ -356,7 +357,7 @@ public class ExportBean extends BaseManagedBean {
               if (allowedExportColumns.contains(param)) {
                 result.append(exportOption.getSeparator());
 
-                PlotPageTableValue value = data.getColumnValue(rowId,
+                PlotPageTableValue value = data.getColumnValue(coordinate,
                   param.getId());
 
                 /*
@@ -386,7 +387,7 @@ public class ExportBean extends BaseManagedBean {
             if (allowedExportColumns.contains(heading)) {
               result.append(exportOption.getSeparator());
 
-              PlotPageTableValue value = data.getColumnValue(rowId,
+              PlotPageTableValue value = data.getColumnValue(coordinate,
                 heading.getId());
               addValueToOutput(result, exportOption, heading.getId(), value,
                 true, false, data.getSensorValues());
@@ -401,7 +402,7 @@ public class ExportBean extends BaseManagedBean {
               if (allowedExportColumns.contains(heading)) {
                 result.append(exportOption.getSeparator());
 
-                PlotPageTableValue value = data.getColumnValue(rowId,
+                PlotPageTableValue value = data.getColumnValue(coordinate,
                   heading.getId());
                 addValueToOutput(result, exportOption, heading.getId(), value,
                   true, false, data.getSensorValues());
